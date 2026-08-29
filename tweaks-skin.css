@@ -1,0 +1,149 @@
+/* Tweak skins for the IT Portfolio dashboard. Driven by data-* on <html>. */
+
+/* ── DENSITY ─────────────────────────────────────────────── */
+html[data-density="compact"]{--space-2:5px;--space-3:7px;--space-4:10px;--space-6:14px;--space-8:20px}
+html[data-density="compact"] body{font-size:12.5px}
+html[data-density="compact"] .kpi .n{font-size:32px}
+html[data-density="compact"] .pagehead h2{font-size:30px}
+html[data-density="compact"] .table td,html[data-density="compact"] .table th{padding-top:5px;padding-bottom:5px}
+html[data-density="compact"] .gtrack,html[data-density="compact"] .gbar{height:26px}
+html[data-density="compact"] .gbar{top:6px;height:14px}
+html[data-density="compact"] .col{flex-basis:216px}
+html[data-density="compact"] .brand .bsub,html[data-density="compact"] .kpi .l{letter-spacing:.1em}
+
+html[data-density="airy"]{--space-2:12px;--space-3:18px;--space-4:24px;--space-6:40px;--space-8:64px}
+html[data-density="airy"] body{font-size:15px}
+html[data-density="airy"] .kpi{gap:8px}
+html[data-density="airy"] .kpi .n{font-size:64px}
+html[data-density="airy"] .pagehead h2{font-size:62px}
+html[data-density="airy"] .table td,html[data-density="airy"] .table th{padding-top:13px;padding-bottom:13px}
+html[data-density="airy"] .gtrack{height:52px}
+html[data-density="airy"] .gbar{top:17px;height:18px}
+html[data-density="airy"] .col{flex-basis:300px}
+html[data-density="airy"] .pcard{gap:9px}
+
+/* ── FRAME: CARDS ────────────────────────────────────────── */
+html[data-frame="card"]{--card-r:10px}
+html[data-frame="card"] body{background:var(--color-neutral-200)}
+html[data-frame="card"] .topbar{border-bottom:0;box-shadow:0 1px 0 var(--color-neutral-300),0 6px 20px -14px rgba(0,0,0,.35)}
+html[data-frame="card"] .brand,html[data-frame="card"] .tab,html[data-frame="card"] .who{border-right:0;border-left:0}
+html[data-frame="card"] .tab[aria-selected="true"]{background:var(--color-accent);border-radius:999px;margin:10px 3px;padding:0 18px}
+html[data-frame="card"] .tab:hover{border-radius:999px}
+html[data-frame="card"] .main{padding:var(--space-4) var(--space-4) var(--space-8)}
+html[data-frame="card"] .pagehead{border-bottom:0;padding-bottom:var(--space-2)}
+html[data-frame="card"] .grid{gap:var(--space-4)}
+html[data-frame="card"] .kpis{border-bottom:0}
+html[data-frame="card"] .kpi,html[data-frame="card"] .panel,html[data-frame="card"] .col,html[data-frame="card"] .toolbar,html[data-frame="card"] .steps,html[data-frame="card"] .step,html[data-frame="card"] .gantt,html[data-frame="card"] .tablewrap{background:var(--color-bg);border:1px solid var(--color-neutral-300)!important;border-radius:var(--card-r)}
+html[data-frame="card"] .kpi{padding:var(--space-4)}
+html[data-frame="card"] .kpi .n{font-size:38px}
+html[data-frame="card"] .panel,html[data-frame="card"] .toolbar,html[data-frame="card"] .tablewrap,html[data-frame="card"] .gantt{box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px -18px rgba(0,0,0,.4)}
+html[data-frame="card"] .toolbar{margin-bottom:var(--space-4)}
+html[data-frame="card"] .steps{border:0!important;gap:var(--space-4);background:transparent}
+html[data-frame="card"] .board{gap:var(--space-3);padding-bottom:var(--space-2)}
+html[data-frame="card"] .col{overflow:hidden}
+html[data-frame="card"] .colhead{border-bottom:1px solid var(--color-neutral-300)}
+html[data-frame="card"] .blueprint,html[data-frame="card"] .modal,html[data-frame="card"] .drawer{border-width:1px;border-color:var(--color-neutral-300)}
+html[data-frame="card"] .modal{border-radius:var(--card-r)}
+html[data-frame="card"] .chip{border-width:1px}
+html[data-frame="card"] .chipset>.chip:first-child{border-radius:999px 0 0 999px;border-left-width:1px}
+html[data-frame="card"] .chipset>.chip:last-child{border-radius:0 999px 999px 0}
+html[data-frame="card"] .btn,html[data-frame="card"] .input,html[data-frame="card"] .cellinput{border-radius:6px}
+html[data-frame="card"] .bartrack{border-bottom:0;background:var(--color-neutral-200);border-radius:999px;overflow:hidden;height:10px}
+html[data-frame="card"] .barfill,html[data-frame="card"] .meter,html[data-frame="card"] .meter i,html[data-frame="card"] .gbar,html[data-frame="card"] .gbar i{border-radius:999px}
+html[data-frame="card"] .dot{border-radius:999px}
+html[data-frame="card"] .avatar{border-radius:999px}
+html[data-frame="card"] .kv,html[data-frame="card"] .fsec{border-top-width:1px;border-top-color:var(--color-neutral-300)}
+html[data-frame="card"] .drawerbar,html[data-frame="card"] .colhead,html[data-frame="card"] .table th{border-bottom-width:1px;border-bottom-color:var(--color-neutral-300)}
+html[data-frame="card"] .dialog-actions{border-top:1px solid var(--color-neutral-300)}
+
+/* ── FRAME: BARE ─────────────────────────────────────────── */
+html[data-frame="bare"] .topbar{border-bottom:1px solid var(--color-neutral-300)}
+html[data-frame="bare"] .brand,html[data-frame="bare"] .tab,html[data-frame="bare"] .who{border:0}
+html[data-frame="bare"] .tab[aria-selected="true"]{background:transparent;color:var(--color-accent);box-shadow:inset 0 -3px 0 var(--color-accent)}
+html[data-frame="bare"] .pagehead,html[data-frame="bare"] .toolbar,html[data-frame="bare"] .kpis{border-bottom:0}
+html[data-frame="bare"] .kpi{border-right:0!important;padding-left:0;padding-right:var(--space-6)}
+html[data-frame="bare"] .panel{border-top:0!important;padding-top:var(--space-6)}
+html[data-frame="bare"] .two>.panel+.panel,html[data-frame="bare"] .grid.three>.panel+.panel{border-left:0!important}
+html[data-frame="bare"] .panel>div>h4{color:var(--color-neutral-600);letter-spacing:.18em;font-size:11px}
+html[data-frame="bare"] .col{border-right:0!important;padding-right:var(--space-4)}
+html[data-frame="bare"] .colhead{border-bottom:0;padding-left:0}
+html[data-frame="bare"] .pcard{border-bottom:0;padding-left:0;padding-right:0;border-top:1px solid var(--color-neutral-200)}
+html[data-frame="bare"] .table th{border-bottom:1px solid var(--color-neutral-400)}
+html[data-frame="bare"] .table td{border-bottom:0}
+html[data-frame="bare"] .table tbody tr:hover{background:var(--color-neutral-200)}
+html[data-frame="bare"] .grow{border-bottom:0}
+html[data-frame="bare"] .glabel{border-right:0}
+html[data-frame="bare"] .steps{border:0}
+html[data-frame="bare"] .step{border-right:0;border-bottom:0;padding-left:0}
+html[data-frame="bare"] .step+.step{padding-left:var(--space-6);border-left:1px solid var(--color-neutral-200)}
+html[data-frame="bare"] .blueprint,html[data-frame="bare"] .modal{border-width:1px}
+html[data-frame="bare"] .drawer{border-left-width:1px}
+html[data-frame="bare"] .kv,html[data-frame="bare"] .fsec,html[data-frame="bare"] .drawerbar,html[data-frame="bare"] .dialog-actions{border-top-width:1px;border-bottom-width:1px;border-color:var(--color-neutral-300)}
+html[data-frame="bare"] .chip{border-color:var(--color-neutral-400)}
+html[data-frame="bare"] .bartrack{border-bottom:1px solid var(--color-neutral-300)}
+
+/* ── PALETTE ─────────────────────────────────────────────── */
+html[data-palette="ink"]{--color-accent:#201e1d;--color-accent-100:#eceaea;--color-accent-700:#4a4645;--color-accent-800:#2c2928}
+html[data-palette="ink"] .tab[aria-selected="true"]{background:var(--color-text);color:var(--color-bg)}
+html[data-palette="ink"] .h-atrisk{background:#8f8b8a}
+html[data-palette="signal"]{--color-accent:#0b5cd5;--color-accent-100:#e6eefc;--color-accent-700:#0a4aa8;--color-accent-800:#083a84}
+
+html[data-frame="card"] .kpi-lead{box-shadow:inset 0 0 0 2px var(--color-accent),0 8px 24px -18px rgba(0,0,0,.4);border-color:var(--color-accent)!important}
+html[data-frame="card"] .leadbar{border-width:1px;border-radius:999px;overflow:hidden}
+html[data-frame="card"] .bartrack.flat{border-radius:999px;overflow:hidden}
+html[data-frame="card"] .toolbar.more{border-bottom:0}
+html[data-frame="bare"] .toolbar.more,html[data-frame="bare"] .reconnote{border-bottom:1px solid var(--color-neutral-300);background:transparent}
+html[data-frame="bare"] .kpi-lead{box-shadow:inset 3px 0 0 var(--color-accent);background:transparent}
+html[data-frame="bare"] .leadbar{border-width:0 0 0 0;background:var(--color-neutral-300);height:8px}
+html[data-density="airy"] .kpis6 .kpi .n,html[data-density="airy"] .kpi-lead .n.lead{font-size:64px}
+html[data-density="compact"] .kpis6 .kpi .n,html[data-density="compact"] .kpi-lead .n.lead{font-size:38px}
+html[data-density="compact"] .kpi-lead .n.lead em{font-size:28px}
+html[data-palette="ink"] .kpi-lead .n.lead b,html[data-palette="ink"] .pctbig{color:var(--color-text)}
+
+html[data-frame="card"] .gatecard{border-width:1px;border-color:var(--color-neutral-300)!important;border-radius:var(--card-r);box-shadow:0 1px 2px rgba(0,0,0,.05),0 24px 60px -40px rgba(0,0,0,.5)}
+html[data-frame="card"] .gatebrand,html[data-frame="card"] .gateactions{border-color:var(--color-neutral-300)}
+html[data-frame="bare"] .gatecard{border:0}
+html[data-frame="bare"] .gatebrand,html[data-frame="bare"] .gateactions{border-width:1px;border-color:var(--color-neutral-300)}
+
+html[data-frame="card"] .chatfeed{border-width:1px;border-color:var(--color-neutral-300);border-radius:var(--card-r);box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px -18px rgba(0,0,0,.4)}
+html[data-frame="bare"] .chatfeed{border:0;border-top:1px solid var(--color-neutral-300);background:transparent;padding-left:0;padding-right:0}
+
+html[data-frame="card"] .chatfab{border-width:0;border-radius:999px;box-shadow:0 6px 20px -6px rgba(236,48,19,.6)}
+html[data-frame="card"] .chatfab:active{transform:translateY(1px);box-shadow:0 3px 12px -4px rgba(236,48,19,.6)}
+html[data-frame="card"] .chatpop{border-width:1px;border-color:var(--color-neutral-300);border-radius:var(--card-r);box-shadow:0 24px 60px -30px rgba(0,0,0,.5)}
+html[data-frame="card"] .chatpophead,html[data-frame="card"] .chatwrap.compact .chatbar{border-color:var(--color-neutral-300);border-width:1px}
+html[data-frame="bare"] .chatfab{box-shadow:none;border:0}
+html[data-frame="bare"] .chatpop{border-width:1px;box-shadow:0 20px 50px -24px rgba(0,0,0,.45)}
+html[data-frame="bare"] .chatpophead,html[data-frame="bare"] .chatwrap.compact .chatbar{border-width:1px;border-color:var(--color-neutral-300)}
+
+html[data-frame="card"] .statstrip{border-width:1px;border-color:var(--color-neutral-300);border-radius:var(--card-r);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px -18px rgba(0,0,0,.4)}
+html[data-frame="card"] .ssbar{border-bottom-width:1px;border-bottom-color:var(--color-neutral-300)}
+html[data-frame="bare"] .statstrip{border:0;border-bottom:1px solid var(--color-neutral-300);background:transparent}
+html[data-frame="bare"] .ssbar{border-bottom:0;height:8px}
+html[data-frame="bare"] .sscell{border-right:0;padding-left:0}
+html[data-frame="bare"] .sscell.ssnote{background:transparent}
+html[data-density="compact"] .sscell b{font-size:24px}
+html[data-density="airy"] .sscell b{font-size:38px}
+
+html[data-frame="card"] .kpis4 .kpi{background:var(--color-bg);border:1px solid var(--color-neutral-300)!important;border-radius:var(--card-r);padding:var(--space-4)}
+html[data-frame="card"] .kpis4 .kpi-lead{border-color:var(--color-accent)!important}
+html[data-frame="bare"] .kpis4 .kpi{border-right:0!important;padding-left:0}
+html[data-frame="bare"] .kpis4 .kpi-lead{box-shadow:inset 3px 0 0 var(--color-accent);padding-left:var(--space-4);background:transparent}
+html[data-density="airy"] .kpis4 .kpi .n,html[data-density="airy"] .kpis4 .kpi .n.lead{font-size:42px}
+html[data-density="compact"] .kpis4 .kpi .n,html[data-density="compact"] .kpis4 .kpi .n.lead{font-size:26px}
+
+html[data-frame="card"] .yearpick{border-width:1px;border-color:var(--color-neutral-300);border-radius:999px;overflow:hidden}
+html[data-frame="card"] .ybtn+.ybtn{border-left-width:1px;border-left-color:var(--color-neutral-300)}
+html[data-frame="card"] .ybtn[aria-pressed="true"]{background:var(--color-accent);color:#fff}
+html[data-frame="bare"] .yearpick{border:0;gap:2px}
+html[data-frame="bare"] .ybtn+.ybtn{border-left:0}
+html[data-frame="bare"] .ybtn[aria-pressed="true"]{background:transparent;color:var(--color-accent);box-shadow:inset 0 -2px 0 var(--color-accent)}
+
+html[data-frame="card"] .topA,html[data-frame="card"] .brand,html[data-frame="card"] .yearpick,html[data-frame="card"] .who{border-color:var(--color-neutral-300)}
+html[data-frame="card"] .ybtn{border-width:1px;border-left-width:0;border-color:var(--color-neutral-300)}
+html[data-frame="card"] .ylabel+.ybtn{border-left-width:1px}
+html[data-frame="card"] .yearpick{border-right:0}
+html[data-frame="bare"] .topA{border-bottom:1px solid var(--color-neutral-300)}
+html[data-frame="bare"] .yearpick,html[data-frame="bare"] .who{border:0}
+html[data-frame="bare"] .ybtn{border:0}
+html[data-frame="bare"] .ybtn[aria-pressed="true"]{background:transparent;color:var(--color-accent);box-shadow:inset 0 -2px 0 var(--color-accent)}

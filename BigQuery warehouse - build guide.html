@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMG IT Portfolio — BigQuery warehouse build guide</title>
+<link rel="stylesheet" href="_ds/modernist-397a360d-0abf-4ff0-bcaa-117f8204824d/styles.css">
+<style>
+doc-page:not(:defined){visibility:hidden}
+body{background:var(--color-neutral-200)}
+doc-page{font-family:var(--font-body);color:var(--color-text);font-size:10.5pt;line-height:1.5}
+h1{font-family:var(--font-heading);font-weight:800;font-size:30pt;line-height:.98;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 6pt}
+h2{font-family:var(--font-heading);font-weight:800;font-size:15pt;text-transform:uppercase;letter-spacing:-.01em;margin:22pt 0 8pt;padding-top:8pt;border-top:2px solid var(--color-text);break-after:avoid}
+h3{font-family:var(--font-heading);font-weight:700;font-size:11.5pt;margin:14pt 0 4pt;break-after:avoid}
+p{margin:0 0 7pt;text-wrap:pretty}
+.lede{font-size:12pt;line-height:1.45;max-width:46em}
+.eyebrow{font-size:8pt;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:4pt}
+.meta{font-size:8.5pt;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);border-top:2px solid var(--color-text);padding-top:5pt;margin-top:10pt;display:flex;gap:18pt;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:8pt 0 12pt}
+th{text-align:left;font-family:var(--font-heading);font-weight:700;font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--color-text);padding:4pt 6pt 4pt 0;vertical-align:bottom}
+td{padding:4pt 6pt 4pt 0;border-bottom:.5pt solid var(--color-neutral-400);vertical-align:top}
+tr{break-inside:avoid}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8.5pt;background:var(--color-neutral-200);padding:1pt 3pt}
+pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8pt;line-height:1.45;background:var(--color-neutral-200);border-left:2px solid var(--color-accent);padding:7pt 9pt;margin:6pt 0 10pt;white-space:pre-wrap;break-inside:avoid}
+ol,ul{margin:0 0 8pt;padding-left:16pt}
+li{margin-bottom:3pt}
+.step{border-top:2px solid var(--color-text);padding-top:7pt;margin-top:18pt;break-inside:avoid-page}
+.step>.n{font-family:var(--font-heading);font-weight:800;font-size:20pt;line-height:1;color:var(--color-accent)}
+.callout{border:2px solid var(--color-text);padding:8pt 10pt;margin:10pt 0;break-inside:avoid}
+.callout b{font-family:var(--font-heading);text-transform:uppercase;font-size:9pt;letter-spacing:.06em}
+.warn{border-color:var(--color-accent)}
+.kicker{font-size:8pt;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-600)}
+.tot td{font-weight:700;border-bottom:2px solid var(--color-text)}
+a{color:var(--color-accent-700)}a:hover{color:var(--color-accent)}
+footer.pf{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);border-top:2px solid var(--color-text);padding-top:4pt}
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--color-text);margin:10pt 0 4pt;break-inside:avoid}
+.arch>div{padding:7pt 8pt;border-right:2px solid var(--color-text)}
+.arch>div:last-child{border-right:0}
+.arch .t{font-family:var(--font-heading);font-weight:800;font-size:9.5pt;text-transform:uppercase;line-height:1.1;margin-bottom:3pt}
+.arch .s{font-size:8pt;line-height:1.35;color:var(--color-neutral-700)}
+.arch .num{font-family:var(--font-heading);font-weight:800;font-size:8pt;color:var(--color-accent);display:block;margin-bottom:2pt}
+.flow{font-size:8pt;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);margin-bottom:10pt}
+</style>
+</head><body>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f3f2f2"/><rect width="400" height="8" fill="#ec3013"/><text x="40" y="80" font-family="Archivo,Helvetica,sans-serif" font-size="24" font-weight="800" fill="#201e1d">BIGQUERY</text><g fill="#201e1d"><rect x="40" y="110" width="70" height="34"/><rect x="145" y="110" width="70" height="34"/><rect x="250" y="110" width="70" height="34"/></g><rect x="40" y="170" width="120" height="8" fill="#ec3013"/><rect x="40" y="192" width="200" height="8" fill="#201e1d"/><rect x="40" y="214" width="160" height="8" fill="#201e1d"/></svg></template>
+
+<doc-page margin="0.8in">
+<footer class="pf" slot="footer">CMG IT Portfolio · BigQuery warehouse build guide</footer>
+
+<div class="eyebrow">Central Marketing Group · IT Project Office</div>
+<h1>BigQuery as the portfolio warehouse</h1>
+<p class="lede">Option 3: people keep editing in a SharePoint List, every change lands in BigQuery, and the dashboard reads live from BigQuery through one small API. One place to edit, one place of record, one number on screen.</p>
+<div class="meta"><span>Prepared 28 Aug 2026</span><span>Audience: CMG IT + Data team</span><span>Effort: 3–5 days</span></div>
+
+<h2>The shape of it</h2>
+<div class="flow">SharePoint List → Power Automate → Cloud Run → BigQuery → Cloud Run → Dashboard</div>
+<div class="arch">
+<div><span class="num">01 Edit</span><div class="t">SharePoint List</div><div class="s">IT PMO and function owners update projects and demands. Forms intake still creates items. Approval flow unchanged.</div></div>
+<div><span class="num">02 Ingest</span><div class="t">Power Automate + Cloud Run</div><div class="s">On every create or modify, the flow POSTs the changed row to <code>/ingest</code>. The service writes it into BigQuery.</div></div>
+<div><span class="num">03 Store</span><div class="t">BigQuery</div><div class="s">Full history in <code>project_events</code>, current truth in the <code>project_current</code> view. This is the place of record.</div></div>
+<div><span class="num">04 Read</span><div class="t">Dashboard</div><div class="s">Fetches <code>/api/projects</code> on load. Falls back to <code>data.json</code> if the service is unreachable.</div></div>
+</div>
+<p>One Cloud Run service handles both directions, so there is a single thing to deploy, one service account, and one place where the field mapping lives. BigQuery is never exposed to the browser — the browser has no Google credentials and never gets any.</p>
+
+<div class="callout"><b>Why not have the dashboard query BigQuery directly</b><p style="margin:5pt 0 0">It cannot be done safely. Any credential shipped to a browser is readable by anyone who opens the page, and BigQuery has no per-row permission model to fall back on. The API layer is not optional overhead — it is the security boundary, and it is about eighty lines of code.</p></div>
+
+<div class="step"><div class="n">01</div><h2 style="border:0;margin-top:2pt;padding:0">Create the dataset and tables</h2>
+<p>Project <code>cmg-it</code>, dataset <code>portfolio</code>, location <code>asia-southeast1</code> (Singapore — closest region, keeps data in-region for data-residency questions). Run this in the BigQuery console.</p>
+<pre>CREATE SCHEMA IF NOT EXISTS `cmg-it.portfolio`
+OPTIONS(location='asia-southeast1');
+
+-- Append-only event log. Every SharePoint edit inserts one row here.
+CREATE TABLE IF NOT EXISTS `cmg-it.portfolio.project_events` (
+  ingested_at      TIMESTAMP  NOT NULL,
+  sp_item_id       INT64      NOT NULL,   -- SharePoint List item ID
+  sp_modified      TIMESTAMP,             -- List Modified, for ordering
+  code             STRING,                -- PJ-0001
+  name             STRING,
+  descr            STRING,
+  target           STRING,
+  bu               STRING,                -- Function
+  requester        STRING,
+  team             STRING,
+  owner            STRING,
+  app              STRING,
+  type             STRING,                -- PLAN 2026 | UNPLAN 2026
+  scale            STRING,                -- VL | L | M | S
+  priority         STRING,                -- TOP5 | TOP10 | N/A
+  func_priority    INT64,
+  it_priority      INT64,
+  group_direction  BOOL,
+  carryover        BOOL,
+  stage            STRING,                -- demand | project
+  demand_stage     STRING,
+  phase            STRING,                -- Not-Started | In-Progress | Go-Live | Postponed | Cancelled
+  health           STRING,                -- Flag
+  pct              INT64,
+  start_date       DATE,
+  golive           DATE,
+  est_budget       NUMERIC,
+  approved_budget  NUMERIC,
+  spent            NUMERIC,
+  sales_benefit    NUMERIC,               -- NULL means to be confirmed
+  cost_benefit     NUMERIC,               -- NULL means to be confirmed
+  suggestion       STRING,
+  ledger           STRING,
+  is_deleted       BOOL
+)
+PARTITION BY DATE(ingested_at)
+CLUSTER BY sp_item_id;</pre>
+<p>Partitioning by ingest date keeps scans cheap; clustering by item ID makes the latest-row lookup fast. At CMG's volume — under a hundred projects, a few hundred edits a month — the table stays inside the BigQuery free tier for years.</p>
+
+<h3>The current-state view</h3>
+<p>The dashboard reads this, not the raw table. It takes the newest event per item and drops deletions.</p>
+<pre>CREATE OR REPLACE VIEW `cmg-it.portfolio.project_current` AS
+SELECT * EXCEPT(rn, is_deleted)
+FROM (
+  SELECT *, ROW_NUMBER() OVER (
+    PARTITION BY sp_item_id
+    ORDER BY COALESCE(sp_modified, ingested_at) DESC, ingested_at DESC
+  ) AS rn
+  FROM `cmg-it.portfolio.project_events`
+)
+WHERE rn = 1 AND NOT COALESCE(is_deleted, FALSE);</pre>
+
+<h3>The reconciliation view</h3>
+<p>The dashboard derives its own KPIs, but management and Looker Studio should read the same definitions from one place. This view encodes the portfolio logic exactly as the dashboard implements it in <code>dash-portfolio.js</code>.</p>
+<pre>CREATE OR REPLACE VIEW `cmg-it.portfolio.project_classified` AS
+SELECT
+  c.*,
+  -- A. Demand origin
+  IF(type = 'UNPLAN 2026', 'Unplanned', 'Plan')            AS origin,
+  -- B. Portfolio state (mutually exclusive, sums to total portfolio)
+  CASE
+    WHEN phase = 'Cancelled' OR health = 'Cancelled' THEN 'Cancelled'
+    WHEN phase = 'Postponed' OR health = 'Postponed' THEN 'Postponed to 2027'
+    WHEN stage = 'project'                           THEN 'Committed'
+    ELSE 'Still in Demand'
+  END                                                      AS portfolio_state,
+  -- C. Delivery status (committed rows only)
+  CASE phase
+    WHEN 'Go-Live'     THEN 'Delivered / Go-Live'
+    WHEN 'In-Progress' THEN 'In Progress'
+    ELSE 'Not Started'
+  END                                                      AS delivery_status,
+  -- D. Project health, derived for undelivered committed work
+  CASE
+    WHEN health = 'Overdue' OR golive &lt; CURRENT_DATE()      THEN 'Overdue'
+    WHEN health IN ('Under Review','Backlog')               THEN 'At Risk'
+    WHEN DATE_DIFF(golive, CURRENT_DATE(), DAY) &lt;= 60
+         AND COALESCE(pct,0) &lt; 50                           THEN 'At Risk'
+    ELSE 'On Track'
+  END                                                      AS project_health
+FROM `cmg-it.portfolio.project_current` c;</pre>
+<div class="callout warn"><b>The health rule lives here now</b><p style="margin:5pt 0 0">The 60-day / 50-per-cent At Risk rule is a placeholder we derived because the workbook has no risk column. Agree the real rule with the PMO, change it in this view <i>and</i> in <code>dash-portfolio.js</code>, or better: add a <b>Risk</b> choice column to the List so the rule becomes data instead of code.</p></div>
+</div>
+
+<div class="step"><div class="n">02</div><h2 style="border:0;margin-top:2pt;padding:0">Service account and permissions</h2>
+<ol>
+<li>In Google Cloud IAM, create a service account <code>portfolio-api</code>.</li>
+<li>Grant it, scoped to the dataset rather than the project: <code>roles/bigquery.dataEditor</code> on <code>portfolio</code>, and <code>roles/bigquery.jobUser</code> at project level (needed to run queries).</li>
+<li>Do <b>not</b> create a JSON key. Cloud Run runs as the service account natively — a downloaded key is the single most common way this kind of setup leaks.</li>
+<li>Generate one long random string as the ingest shared secret and store it in Secret Manager as <code>portfolio-ingest-key</code>. Power Automate will send it in a header.</li>
+</ol>
+</div>
+
+<div class="step"><div class="n">03</div><h2 style="border:0;margin-top:2pt;padding:0">The Cloud Run service</h2>
+<p>Node 20, three files. <code>POST /ingest</code> takes one row from Power Automate; <code>GET /api/projects</code> returns the dashboard's JSON shape.</p>
+<h3>index.js</h3>
+<pre>import express from 'express';
+import {BigQuery} from '@google-cloud/bigquery';
+
+const bq = new BigQuery();
+const DS = 'portfolio';
+const app = express();
+app.use(express.json({limit: '2mb'}));
+
+const nz = v => (v === '' || v === undefined ? null : v);
+const num = v => (v === '' || v == null ? null : Number(v));
+
+// ---- Ingest: one changed SharePoint item -------------------------------
+app.post('/ingest', async (req, res) => {
+  if (req.get('x-ingest-key') !== process.env.INGEST_KEY)
+    return res.status(401).json({error: 'unauthorized'});
+  const b = req.body || {};
+  if (!b.sp_item_id) return res.status(400).json({error: 'sp_item_id required'});
+  const row = {
+    ingested_at: new Date().toISOString(),
+    sp_item_id: Number(b.sp_item_id),
+    sp_modified: nz(b.sp_modified),
+    code: nz(b.code), name: nz(b.name), descr: nz(b.descr), target: nz(b.target),
+    bu: nz(b.bu), requester: nz(b.requester), team: nz(b.team), owner: nz(b.owner),
+    app: nz(b.app), type: nz(b.type), scale: nz(b.scale), priority: nz(b.priority),
+    func_priority: num(b.func_priority), it_priority: num(b.it_priority),
+    group_direction: !!b.group_direction, carryover: !!b.carryover,
+    stage: (b.stage || '').toLowerCase() || null,
+    demand_stage: nz(b.demand_stage), phase: nz(b.phase), health: nz(b.health),
+    pct: num(b.pct), start_date: nz(b.start_date), golive: nz(b.golive),
+    est_budget: num(b.est_budget), approved_budget: num(b.approved_budget),
+    spent: num(b.spent),
+    sales_benefit: num(b.sales_benefit), cost_benefit: num(b.cost_benefit),
+    suggestion: nz(b.suggestion), ledger: nz(b.ledger),
+    is_deleted: !!b.is_deleted
+  };
+  try {
+    await bq.dataset(DS).table('project_events').insert([row]);
+    res.json({ok: true, sp_item_id: row.sp_item_id});
+  } catch (e) {
+    console.error('insert failed', JSON.stringify(e.errors || e.message));
+    res.status(500).json({error: 'insert failed'});
+  }
+});
+
+// ---- Read: the dashboard's JSON shape ----------------------------------
+const SELECT = `
+  SELECT code, name, descr AS desc, target, bu, requester, team, owner, app,
+         type, scale, priority, func_priority AS funcPriority,
+         it_priority AS itPriority, group_direction AS groupDirection,
+         carryover, stage, demand_stage AS demandStage, phase, health,
+         COALESCE(pct,0) AS pct,
+         FORMAT_DATE('%Y-%m-%d', start_date) AS start,
+         FORMAT_DATE('%Y-%m-%d', golive) AS golive,
+         CAST(COALESCE(est_budget,0) AS INT64) AS estBudget,
+         CAST(COALESCE(approved_budget,0) AS INT64) AS approvedBudget,
+         CAST(COALESCE(spent,0) AS INT64) AS spent,
+         CAST(sales_benefit AS INT64) AS salesBenefit,
+         CAST(cost_benefit AS INT64) AS costBenefit,
+         suggestion, ledger,
+         CONCAT('S', CAST(sp_item_id AS STRING)) AS id,
+         FORMAT_TIMESTAMP('%Y-%m-%d', COALESCE(sp_modified, ingested_at)) AS updated
+  FROM \`${process.env.GOOGLE_CLOUD_PROJECT}.portfolio.project_current\`
+  ORDER BY code`;
+
+app.get('/api/projects', async (req, res) => {
+  try {
+    const [rows] = await bq.query({query: SELECT, location: 'asia-southeast1'});
+    const uniq = k => [...new Set(rows.map(r => r[k]).filter(Boolean))].sort();
+    res.set('Cache-Control', 'public, max-age=60');
+    res.set('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN || '*');
+    res.json({
+      source: 'BigQuery cmg-it.portfolio.project_current',
+      updated: new Date().toISOString().slice(0, 10),
+      note: 'Live from BigQuery',
+      count: rows.length,
+      lists: {bus: uniq('bu'), owners: uniq('owner'), teams: uniq('team')},
+      rows
+    });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({error: 'query failed'});
+  }
+});
+
+app.get('/healthz', (_, res) => res.send('ok'));
+app.listen(process.env.PORT || 8080);</pre>
+<h3>package.json</h3>
+<pre>{
+  "name": "cmg-portfolio-api",
+  "type": "module",
+  "dependencies": {
+    "@google-cloud/bigquery": "^7.9.0",
+    "express": "^4.19.2"
+  }
+}</pre>
+<h3>Deploy</h3>
+<pre>gcloud run deploy cmg-portfolio-api \
+  --source . \
+  --region asia-southeast1 \
+  --service-account portfolio-api@cmg-it.iam.gserviceaccount.com \
+  --set-secrets INGEST_KEY=portfolio-ingest-key:latest \
+  --set-env-vars ALLOWED_ORIGIN=https://cmg.sharepoint.com \
+  --allow-unauthenticated \
+  --min-instances 0</pre>
+<p><code>--allow-unauthenticated</code> is what lets the browser call <code>/api/projects</code>; <code>/ingest</code> is protected by the header key, not by IAM. If the figures must not be public, drop the flag and see <i>Locking down the read endpoint</i> below.</p>
+</div>
+
+<div class="step"><div class="n">04</div><h2 style="border:0;margin-top:2pt;padding:0">Power Automate — send each change to BigQuery</h2>
+<p>Replace nothing. Add one flow alongside the existing ones. Name it <code>Sync portfolio item to BigQuery</code>.</p>
+<ol>
+<li>Trigger: <b>SharePoint → When an item or a file is modified</b> on <code>IT Project Portfolio 2026</code>. Add a twin flow on <b>When an item is created</b>, or use the combined trigger if your plan has it.</li>
+<li>Action: <b>HTTP</b> (premium connector — see the licence note).<br>
+Method <code>POST</code>, URI <code>https://cmg-portfolio-api-xxxx.a.run.app/ingest</code>.<br>
+Headers: <code>Content-Type: application/json</code> and <code>x-ingest-key: &lt;the secret&gt;</code>.</li>
+<li>Body — the field names must match the service exactly:
+<pre>{
+  "sp_item_id": @{triggerOutputs()?['body/ID']},
+  "sp_modified": "@{triggerOutputs()?['body/Modified']}",
+  "code": "@{triggerOutputs()?['body/Title']}",
+  "name": "@{triggerOutputs()?['body/Project']}",
+  "descr": "@{triggerOutputs()?['body/Project_x0020_Scope']}",
+  "target": "@{triggerOutputs()?['body/Objective']}",
+  "bu": "@{triggerOutputs()?['body/Function/Value']}",
+  "requester": "@{triggerOutputs()?['body/Function_x0020_Owner/DisplayName']}",
+  "team": "@{triggerOutputs()?['body/IT_x0020_Team/Value']}",
+  "owner": "@{triggerOutputs()?['body/IT_x0020_Owner/DisplayName']}",
+  "app": "@{triggerOutputs()?['body/App']}",
+  "type": "@{triggerOutputs()?['body/Type/Value']}",
+  "scale": "@{triggerOutputs()?['body/Scale/Value']}",
+  "priority": "@{triggerOutputs()?['body/CMG_x0020_Priority/Value']}",
+  "func_priority": "@{triggerOutputs()?['body/Function_x0020_Priority']}",
+  "it_priority": "@{triggerOutputs()?['body/IT_x0020_Priority']}",
+  "group_direction": @{triggerOutputs()?['body/Group_x0020_Direction']},
+  "carryover": @{triggerOutputs()?['body/Carryover']},
+  "stage": "@{triggerOutputs()?['body/Stage/Value']}",
+  "demand_stage": "@{triggerOutputs()?['body/Demand_x0020_Stage/Value']}",
+  "phase": "@{triggerOutputs()?['body/Status/Value']}",
+  "health": "@{triggerOutputs()?['body/Flag/Value']}",
+  "pct": "@{triggerOutputs()?['body/Progress']}",
+  "start_date": "@{formatDateTime(triggerOutputs()?['body/Start'],'yyyy-MM-dd')}",
+  "golive": "@{formatDateTime(triggerOutputs()?['body/Target_x0020_Completion'],'yyyy-MM-dd')}",
+  "est_budget": "@{triggerOutputs()?['body/Planned_x0020_Budget']}",
+  "approved_budget": "@{triggerOutputs()?['body/Approved_x0020_Budget']}",
+  "spent": "@{triggerOutputs()?['body/Actual']}",
+  "sales_benefit": "@{triggerOutputs()?['body/Sales_x0020_Benefit']}",
+  "cost_benefit": "@{triggerOutputs()?['body/OPEX_x0020_Saving']}",
+  "suggestion": "@{triggerOutputs()?['body/IT_x0020_Suggestion/Value']}",
+  "ledger": "@{triggerOutputs()?['body/Budget_x0020_Ledger/Value']}",
+  "is_deleted": false
+}</pre></li>
+<li>Add <b>Configure run after → has failed</b> on a second action that posts to the IT PMO Teams channel, so a silent sync failure is visible.</li>
+<li>Deletions: a third flow on <b>When an item is deleted</b>, posting only <code>sp_item_id</code> and <code>"is_deleted": true</code>.</li>
+</ol>
+<div class="callout warn"><b>Licence note</b><p style="margin:5pt 0 0">The <b>HTTP</b> action is a premium Power Automate connector — it needs a per-user or per-flow plan. If that is a blocker, use the no-premium fallback: keep the existing <code>data.json</code> publish flow, put the file in a SharePoint library, and have a Cloud Scheduler job call Cloud Run hourly to read it through Microsoft Graph and load it into BigQuery. Same warehouse, one hour of latency, no premium licence.</p></div>
+</div>
+
+<div class="step"><div class="n">05</div><h2 style="border:0;margin-top:2pt;padding:0">Backfill the 71 rows</h2>
+<p>Load once from the current master, then let the flow keep it current.</p>
+<ol>
+<li>In the dashboard: <b>Settings → Publishing → Download data.json</b>.</li>
+<li>Convert to newline-delimited JSON with the warehouse column names. One <code>jq</code> pass:
+<pre>jq -c '.rows[] | {
+  ingested_at: (now | todate),
+  sp_item_id: (.id | ltrimstr("S") | tonumber? // 0),
+  code, name, descr: .desc, target, bu, requester, team, owner, app,
+  type, scale, priority,
+  func_priority: .funcPriority, it_priority: .itPriority,
+  group_direction: .groupDirection, carryover,
+  stage, demand_stage: .demandStage, phase, health, pct,
+  start_date: .start, golive,
+  est_budget: .estBudget, approved_budget: .approvedBudget, spent,
+  sales_benefit: .salesBenefit, cost_benefit: .costBenefit,
+  suggestion, ledger, is_deleted: false
+}' data.json &gt; events.ndjson</pre></li>
+<li>Load it:
+<pre>bq load --source_format=NEWLINE_DELIMITED_JSON \
+  --location=asia-southeast1 \
+  cmg-it:portfolio.project_events events.ndjson</pre></li>
+<li>Verify the reconciliation before trusting anything:
+<pre>SELECT portfolio_state, COUNT(*) n
+FROM `cmg-it.portfolio.project_classified`
+GROUP BY 1 WITH ROLLUP ORDER BY 1;</pre>
+The rollup total must be 71, and Committed + Still in Demand + Cancelled + Postponed must equal it.</li>
+</ol>
+<p>If the SharePoint item IDs differ from the dashboard's <code>S…</code> IDs, backfill with the List's real IDs instead — otherwise the first flow run will insert duplicates under new IDs rather than updating the backfilled rows. Matching on <code>sp_item_id</code> is what makes the event log converge.</p>
+</div>
+
+<div class="step"><div class="n">06</div><h2 style="border:0;margin-top:2pt;padding:0">Point the dashboard at the endpoint</h2>
+<p>One line, already prepared. In <code>dash-remote.js</code>:</p>
+<pre>const SHARED_API="https://cmg-portfolio-api-xxxx.a.run.app/api/projects";</pre>
+<p>The dashboard tries the endpoint first and falls back to <code>data.json</code> beside the page if it is unreachable, so a Cloud Run cold start or an outage degrades to the last published snapshot rather than an empty screen. Nothing else in the dashboard changes — the endpoint returns the same field names the built-in snapshot uses.</p>
+<h3>Locking down the read endpoint</h3>
+<table>
+<thead><tr><th style="width:26%">Option</th><th style="width:34%">What it involves</th><th>Trade-off</th></tr></thead>
+<tbody>
+<tr><td>Public, obscure URL <span class="kicker">simplest</span></td><td>Leave <code>--allow-unauthenticated</code>, restrict CORS to the SharePoint origin.</td><td>CORS is not a security control — anyone with the URL can fetch the budgets outside a browser. Acceptable only if the figures are internally open.</td></tr>
+<tr><td>Cloud Run behind IAP</td><td>Put an external load balancer and Identity-Aware Proxy in front, federated to Entra ID.</td><td>Real sign-in with CMG accounts. Half a day of networking setup, small monthly cost for the load balancer.</td></tr>
+<tr><td>Serve from SharePoint</td><td>Cloud Scheduler calls a Cloud Run job that writes <code>data.json</code> into the SharePoint library every 15 minutes.</td><td>No public endpoint at all; access follows existing SharePoint permissions. Costs 15 minutes of latency and gives up the live read.</td></tr>
+</tbody></table>
+<p>For budget and benefit data, the third option is usually the easiest one to get through a security review, and BigQuery still serves Looker Studio and any future analysis.</p>
+</div>
+
+<h2>What BigQuery adds beyond the dashboard</h2>
+<ul>
+<li><b>Real history.</b> The event log answers questions the workbook cannot: when did this slip, how many times has the target date moved, what did the portfolio look like at the end of Q2.</li>
+<li><b>A month-end snapshot.</b> A scheduled query writing to <code>portfolio_monthly</code> gives the <i>vs last month</i> and <i>vs last year</i> comparisons the dashboard currently leaves out for lack of history.</li>
+<li><b>Looker Studio</b> straight onto <code>project_classified</code>, for anyone who wants to pivot rather than read a dashboard.</li>
+<li><b>One definition of committed.</b> The classification view becomes the number IT, Finance and EXCOM all quote.</li>
+</ul>
+<pre>-- Month-end snapshot, run on the 1st at 01:00 as a scheduled query
+CREATE TABLE IF NOT EXISTS `cmg-it.portfolio.portfolio_monthly` AS
+SELECT DATE_TRUNC(CURRENT_DATE(), MONTH) AS snapshot_month, *
+FROM `cmg-it.portfolio.project_classified`
+WHERE FALSE;
+
+INSERT INTO `cmg-it.portfolio.portfolio_monthly`
+SELECT DATE_TRUNC(CURRENT_DATE(), MONTH), *
+FROM `cmg-it.portfolio.project_classified`;</pre>
+
+<h2>Cost</h2>
+<table>
+<thead><tr><th style="width:34%">Item</th><th style="width:32%">CMG's expected usage</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>BigQuery storage</td><td>Well under 1 GB</td><td>Free (10 GB free tier)</td></tr>
+<tr><td>BigQuery queries</td><td>A few MB per dashboard load</td><td>Free (1 TB/month free tier)</td></tr>
+<tr><td>BigQuery streaming inserts</td><td>A few hundred rows a month</td><td>Effectively zero</td></tr>
+<tr><td>Cloud Run</td><td>Scale to zero, a few thousand requests a month</td><td>Free tier, likely ฿0</td></tr>
+<tr><td>Secret Manager</td><td>One secret</td><td>Under ฿10/month</td></tr>
+<tr><td>Load balancer + IAP <span class="kicker">only if chosen</span></td><td>Always on</td><td>≈ ฿700–900/month</td></tr>
+<tr class="tot"><td>Baseline, no IAP</td><td></td><td>Under ฿100/month</td></tr>
+</tbody></table>
+<p>The real cost is the Power Automate premium licence for the HTTP action, if you do not already have one.</p>
+
+<h2>Before going live</h2>
+<table>
+<thead><tr><th style="width:44%">Check</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td><code>project_current</code> returns exactly 71 rows after backfill</td><td>Duplicate <code>sp_item_id</code> handling is the whole design; verify it before the first edit.</td></tr>
+<tr><td>Reconciliation query totals match the dashboard KPIs</td><td>Two implementations of the same logic will drift. Check them against each other on day one and after any rule change.</td></tr>
+<tr><td>Empty benefit fields arrive as <code>NULL</code>, not <code>0</code></td><td>Zero and to-be-confirmed mean different things in the portfolio review, and the dashboard renders them differently.</td></tr>
+<tr><td>Flows exist for create, modify <i>and</i> delete</td><td>Without the delete flow, cancelled-and-removed items live on in BigQuery forever.</td></tr>
+<tr><td>Failure notification on the ingest flow</td><td>A broken sync looks exactly like a quiet month.</td></tr>
+<tr><td>No service-account JSON key anywhere</td><td>Cloud Run does not need one. A key in a repo or a laptop is the likeliest breach path.</td></tr>
+<tr><td>Ingest secret in Secret Manager, not in the flow body</td><td>Flow definitions are visible to every maker in the environment.</td></tr>
+<tr><td>Cloud Run region matches the BigQuery dataset location</td><td>A region mismatch fails the query outright, and cross-region reads cost money.</td></tr>
+<tr><td>Dataset location signed off for data residency</td><td>Budget and benefit figures are commercially sensitive; the region is easiest to fix before there is data in it.</td></tr>
+</tbody></table>
+
+<h2>Effort summary</h2>
+<table>
+<thead><tr><th style="width:52%">Task</th><th style="width:24%">Who</th><th>Estimate</th></tr></thead>
+<tbody>
+<tr><td>Dataset, tables and views</td><td>Data engineer</td><td>2–3 hours</td></tr>
+<tr><td>Service account, secret, IAM review</td><td>Cloud admin</td><td>1–2 hours</td></tr>
+<tr><td>Cloud Run service and deploy</td><td>Developer</td><td>Half a day</td></tr>
+<tr><td>Power Automate sync flows (create / modify / delete)</td><td>Power Platform maker</td><td>Half a day</td></tr>
+<tr><td>Backfill and reconciliation check</td><td>Data engineer + IT PMO</td><td>Half a day</td></tr>
+<tr><td>Dashboard endpoint switch and testing</td><td>IT</td><td>1 hour</td></tr>
+<tr><td>Security review and access decision</td><td>IT + security</td><td>Varies</td></tr>
+<tr class="tot"><td>Total</td><td></td><td>3–5 days</td></tr>
+</tbody></table>
+<p>The SharePoint List, the Forms intake and the approval flow from the previous guide all stay exactly as they are. This adds a warehouse behind them — it does not replace any of it.</p>
+</doc-page>
+<script src="doc-page.js"></script>
+</body></html>

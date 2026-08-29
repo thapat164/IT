@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMG IT Portfolio — SharePoint List + Power Automate build guide</title>
+<link rel="stylesheet" href="_ds/modernist-397a360d-0abf-4ff0-bcaa-117f8204824d/styles.css">
+<style>
+doc-page:not(:defined){visibility:hidden}
+body{background:var(--color-neutral-200)}
+doc-page{font-family:var(--font-body);color:var(--color-text);font-size:10.5pt;line-height:1.5}
+h1{font-family:var(--font-heading);font-weight:800;font-size:30pt;line-height:.98;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 6pt}
+h2{font-family:var(--font-heading);font-weight:800;font-size:15pt;text-transform:uppercase;letter-spacing:-.01em;margin:22pt 0 8pt;padding-top:8pt;border-top:2px solid var(--color-text);break-after:avoid}
+h3{font-family:var(--font-heading);font-weight:700;font-size:11.5pt;margin:14pt 0 4pt;break-after:avoid}
+p{margin:0 0 7pt;text-wrap:pretty}
+.lede{font-size:12pt;line-height:1.45;max-width:46em}
+.eyebrow{font-size:8pt;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:4pt}
+.meta{font-size:8.5pt;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);border-top:2px solid var(--color-text);padding-top:5pt;margin-top:10pt;display:flex;gap:18pt;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:8pt 0 12pt}
+th{text-align:left;font-family:var(--font-heading);font-weight:700;font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--color-text);padding:4pt 6pt 4pt 0;vertical-align:bottom}
+td{padding:4pt 6pt 4pt 0;border-bottom:.5pt solid var(--color-neutral-400);vertical-align:top}
+tr{break-inside:avoid}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8.5pt;background:var(--color-neutral-200);padding:1pt 3pt}
+pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8pt;line-height:1.45;background:var(--color-neutral-200);border-left:2px solid var(--color-accent);padding:7pt 9pt;margin:6pt 0 10pt;white-space:pre-wrap;break-inside:avoid}
+ol,ul{margin:0 0 8pt;padding-left:16pt}
+li{margin-bottom:3pt}
+.step{border-top:2px solid var(--color-text);padding-top:7pt;margin-top:18pt;break-inside:avoid-page}
+.step>.n{font-family:var(--font-heading);font-weight:800;font-size:20pt;line-height:1;color:var(--color-accent)}
+.callout{border:2px solid var(--color-text);padding:8pt 10pt;margin:10pt 0;break-inside:avoid}
+.callout b{font-family:var(--font-heading);text-transform:uppercase;font-size:9pt;letter-spacing:.06em}
+.warn{border-color:var(--color-accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14pt;break-inside:avoid}
+.kicker{font-size:8pt;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-600)}
+.tot td{font-weight:700;border-bottom:2px solid var(--color-text)}
+a{color:var(--color-accent-700)}a:hover{color:var(--color-accent)}
+footer.pf{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);border-top:2px solid var(--color-text);padding-top:4pt}
+</style>
+</head><body>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f3f2f2"/><rect y="0" width="400" height="8" fill="#ec3013"/><g fill="#201e1d"><rect x="110" y="90" width="180" height="6"/><rect x="110" y="112" width="140" height="6"/><rect x="110" y="134" width="165" height="6"/><rect x="110" y="156" width="120" height="6"/></g><rect x="110" y="188" width="90" height="26" fill="#ec3013"/><text x="110" y="70" font-family="Archivo,Helvetica,sans-serif" font-size="22" font-weight="800" fill="#201e1d">BUILD GUIDE</text></svg></template>
+
+<doc-page margin="0.8in">
+<footer class="pf" slot="footer">CMG IT Portfolio · SharePoint List + Power Automate build guide</footer>
+
+<div class="eyebrow">Central Marketing Group · IT Project Office</div>
+<h1>Making the dashboard live on SharePoint</h1>
+<p class="lede">How to move the 2026 project master out of Excel into a SharePoint List, and have the portfolio dashboard show the same data to everyone — updated automatically, with no server to run.</p>
+<div class="meta"><span>Prepared 28 Aug 2026</span><span>Audience: CMG IT team</span><span>Effort: 1–2 days (Route A)</span></div>
+
+<h2>Two routes</h2>
+<p>Both start with the same SharePoint List. They differ in where editing happens and how much development is involved.</p>
+<table>
+<thead><tr><th style="width:14%">Route</th><th style="width:26%">How it works</th><th style="width:22%">Editing happens in</th><th style="width:20%">Effort</th><th>When to choose it</th></tr></thead>
+<tbody>
+<tr><td><b>A — Publish</b><div class="kicker">Recommended first</div></td><td>A flow exports the List to <code>data.json</code> whenever an item changes. The dashboard reads that file.</td><td>SharePoint List (grid view or the List form)</td><td>No code. 1–2 days including data load.</td><td>Start here. Everyone sees one dataset within a minute of a change, and the dashboard stays a read-and-review surface.</td></tr>
+<tr><td><b>B — Read/write</b></td><td>The dashboard calls the SharePoint REST or Graph API directly, with the signed-in user's token.</td><td>The dashboard itself</td><td>Developer work: app registration, auth, hosting inside SharePoint (SPFx) or Azure Static Web Apps.</td><td>Later, once the List schema and the process have settled and people want to edit inside the dashboard.</td></tr>
+</tbody></table>
+<div class="callout"><b>Why route A is enough for most of this</b><p style="margin:5pt 0 0">The governance process already concentrates changes in a few hands — IT PMO updates status monthly, and approvals happen in a meeting, not ad hoc. A published snapshot that refreshes on every List edit matches that rhythm, and it needs no security review.</p></div>
+
+<div class="step"><div class="n">01</div><h2 style="border:0;margin-top:2pt;padding:0">Create the SharePoint List</h2>
+<p>On the CMG IT site: <b>New → List → Blank list</b>, name it <code>IT Project Portfolio 2026</code>. Rename the built-in <code>Title</code> column to <b>Project ID</b> and add the columns below. Internal names matter for the flow — create each column with the display name shown, then check the internal name in the column settings URL.</p>
+<table>
+<thead><tr><th style="width:26%">Column (display name)</th><th style="width:17%">Type</th><th style="width:31%">Choices / settings</th><th>Dashboard field</th></tr></thead>
+<tbody>
+<tr><td>Project ID <span class="kicker">(Title)</span></td><td>Single line of text</td><td>Required, unique — e.g. <code>PJ-0001</code></td><td><code>code</code></td></tr>
+<tr><td>Project</td><td>Single line of text</td><td>Required</td><td><code>name</code></td></tr>
+<tr><td>Project Scope</td><td>Multiple lines, plain text</td><td>—</td><td><code>desc</code></td></tr>
+<tr><td>Objective</td><td>Single line of text</td><td>The target / benefit statement</td><td><code>target</code></td></tr>
+<tr><td>Function</td><td>Choice</td><td>Your 12 functions</td><td><code>bu</code></td></tr>
+<tr><td>Function Owner</td><td>Person or group</td><td>Single selection</td><td><code>requester</code></td></tr>
+<tr><td>IT Team</td><td>Choice</td><td>Your IT team list</td><td><code>team</code></td></tr>
+<tr><td>IT Owner</td><td>Person or group</td><td>Single selection</td><td><code>owner</code></td></tr>
+<tr><td>App</td><td>Single line of text</td><td>—</td><td><code>app</code></td></tr>
+<tr><td>Type</td><td>Choice</td><td>PLAN 2026 · UNPLAN 2026</td><td><code>type</code></td></tr>
+<tr><td>Scale</td><td>Choice</td><td>VL · L · M · S</td><td><code>scale</code></td></tr>
+<tr><td>CMG Priority</td><td>Choice</td><td>TOP5 · TOP10 · N/A</td><td><code>priority</code></td></tr>
+<tr><td>Function Priority</td><td>Number</td><td>0 decimals</td><td><code>funcPriority</code></td></tr>
+<tr><td>IT Priority</td><td>Number</td><td>0 decimals</td><td><code>itPriority</code></td></tr>
+<tr><td>Group Direction</td><td>Yes/No</td><td>Default No</td><td><code>groupDirection</code></td></tr>
+<tr><td>Carryover</td><td>Yes/No</td><td>Carried over from 2025</td><td><code>carryover</code></td></tr>
+<tr><td>Stage</td><td>Choice</td><td>Demand · Project</td><td><code>stage</code></td></tr>
+<tr><td>Demand Stage</td><td>Choice</td><td>1 Business Request · 2 Intake &amp; Prioritize · 3 Assess &amp; Prepare · 4 Review &amp; Approval · Backlog · Approved</td><td><code>demandStage</code></td></tr>
+<tr><td>Status</td><td>Choice</td><td>Not-Started · In-Progress · Go-Live · Postponed · Cancelled</td><td><code>phase</code></td></tr>
+<tr><td>Flag</td><td>Choice</td><td>On Track · Overdue · Postponed · Cancelled · Delivered · Under Review · Backlog</td><td><code>health</code></td></tr>
+<tr><td>Progress</td><td>Number</td><td>0–100, 0 decimals</td><td><code>pct</code></td></tr>
+<tr><td>Start</td><td>Date only</td><td>—</td><td><code>start</code></td></tr>
+<tr><td>Target Completion</td><td>Date only</td><td>—</td><td><code>golive</code></td></tr>
+<tr><td>Planned Budget</td><td>Currency (THB)</td><td>In VAT</td><td><code>estBudget</code></td></tr>
+<tr><td>Approved Budget</td><td>Currency (THB)</td><td>In VAT</td><td><code>approvedBudget</code></td></tr>
+<tr><td>Actual</td><td>Currency (THB)</td><td>In VAT</td><td><code>spent</code></td></tr>
+<tr><td>Sales Benefit</td><td>Currency (THB)</td><td>Leave empty for TBC</td><td><code>salesBenefit</code></td></tr>
+<tr><td>OPEX Saving</td><td>Currency (THB)</td><td>Per year, empty for TBC</td><td><code>costBenefit</code></td></tr>
+<tr><td>IT Suggestion</td><td>Choice</td><td>CONTINUE · POSTPONE · CANCELLED</td><td><code>suggestion</code></td></tr>
+<tr><td>Budget Ledger</td><td>Choice</td><td>SIR · IO / CAPEX</td><td><code>ledger</code></td></tr>
+<tr><td>Approval Note</td><td>Multiple lines, plain text</td><td>Who approved, in which forum</td><td>activity log</td></tr>
+</tbody></table>
+<p><b>Views to create:</b> <i>Demand pipeline</i> (filter <code>Stage = Demand</code>, group by Demand Stage), <i>Active projects</i> (<code>Stage = Project</code> and <code>Status ≠ Cancelled</code>), <i>My items</i> (IT Owner = [Me]).</p>
+</div>
+
+<div class="step"><div class="n">02</div><h2 style="border:0;margin-top:2pt;padding:0">Load the 71 existing rows</h2>
+<ol>
+<li>In the dashboard: <b>Settings → Excel data source → Export workbook</b>. This writes every field with the column names the List expects.</li>
+<li>Open the file in Excel and format it as a table (<b>Ctrl+T</b>).</li>
+<li>In SharePoint: <b>New → List → From Excel</b>, upload the file, and map each column to the type in step 01. Check that Choice columns land as Choice, not text.</li>
+<li>Spot-check ten rows against the original master before deleting anything.</li>
+</ol>
+<div class="callout warn"><b>Watch the person columns</b><p style="margin:5pt 0 0">Function Owner and IT Owner import as text unless the cell holds an exact UPN (<code>name@cmg.co.th</code>). Either import them as text first and convert later, or add the email addresses to the spreadsheet before importing.</p></div>
+</div>
+
+<div class="step"><div class="n">03</div><h2 style="border:0;margin-top:2pt;padding:0">Flow 1 — publish the List to <code>data.json</code></h2>
+<p>This is the flow that makes everyone see the same data. Power Automate, <b>Automated cloud flow</b>, name it <code>Publish IT portfolio snapshot</code>.</p>
+<h3>Trigger</h3>
+<p><b>SharePoint → When an item or a file is modified</b> on the list. Add a second flow with <b>When an item is created</b>, or use <b>When an item is created or modified</b> if available on your plan. Under <b>Settings → Concurrency</b>, set the trigger to run one at a time, and add a <b>Delay</b> of 1 minute at the start so a burst of edits publishes once.</p>
+<h3>Actions</h3>
+<ol>
+<li><b>Get items</b> — the same list, <b>Top Count 5000</b>, and set <b>Pagination on</b> in the action's settings.</li>
+<li><b>Select</b> — <i>From</i>: <code>body('Get_items')?['value']</code>. Switch the map to text mode and use the key/value pairs below.</li>
+<li><b>Compose</b> — build the file body:
+<pre>{
+  "source": "IT Project Portfolio 2026 (SharePoint List)",
+  "updated": "@{formatDateTime(utcNow(),'yyyy-MM-dd')}",
+  "note": "Published automatically from the SharePoint List",
+  "count": @{length(body('Select'))},
+  "rows": @{body('Select')}
+}</pre></li>
+<li><b>SharePoint → Create file</b> — site: the same site; folder: the document library holding the dashboard; file name: <code>data.json</code>; content: the <b>Compose</b> output. Set <b>Overwrite</b> to Yes (or delete the file first if your connector lacks the option).</li>
+</ol>
+<h3>The Select mapping</h3>
+<p>Left column is the JSON key the dashboard reads; right column is the List field. Replace <code>Field_x</code> with your real internal names.</p>
+<pre>code            item()?['Title']
+name            item()?['Project']
+desc            item()?['Project_x0020_Scope']
+target          item()?['Objective']
+bu              item()?['Function']?['Value']
+requester       item()?['Function_x0020_Owner']?['DisplayName']
+team            item()?['IT_x0020_Team']?['Value']
+owner           item()?['IT_x0020_Owner']?['DisplayName']
+app             item()?['App']
+type            item()?['Type']?['Value']
+scale           item()?['Scale']?['Value']
+priority        item()?['CMG_x0020_Priority']?['Value']
+funcPriority    string(item()?['Function_x0020_Priority'])
+itPriority      string(item()?['IT_x0020_Priority'])
+groupDirection  item()?['Group_x0020_Direction']
+carryover       item()?['Carryover']
+stage           toLower(item()?['Stage']?['Value'])
+demandStage     item()?['Demand_x0020_Stage']?['Value']
+phase           item()?['Status']?['Value']
+health          item()?['Flag']?['Value']
+pct             int(coalesce(item()?['Progress'],0))
+start           formatDateTime(item()?['Start'],'yyyy-MM-dd')
+golive          formatDateTime(item()?['Target_x0020_Completion'],'yyyy-MM-dd')
+estBudget       int(coalesce(item()?['Planned_x0020_Budget'],0))
+approvedBudget  int(coalesce(item()?['Approved_x0020_Budget'],0))
+spent           int(coalesce(item()?['Actual'],0))
+salesBenefit    item()?['Sales_x0020_Benefit']
+costBenefit     item()?['OPEX_x0020_Saving']
+suggestion      item()?['IT_x0020_Suggestion']?['Value']
+ledger          item()?['Budget_x0020_Ledger']?['Value']
+updated         formatDateTime(item()?['Modified'],'yyyy-MM-dd')
+id              concat('S',item()?['ID'])</pre>
+<p><code>salesBenefit</code> and <code>costBenefit</code> are passed through unchanged on purpose: an empty currency field becomes <code>null</code>, which the dashboard shows as <i>To be confirmed</i>.</p>
+<div class="callout"><b>Also emit the master lists</b><p style="margin:5pt 0 0">Add a <code>"lists"</code> object to the <b>Compose</b> step with the distinct Function, IT Owner and IT Team values (a <b>Select</b> plus <code>union()</code>, or hard-code them from the choice columns). The dashboard's filters and Settings page will then follow the List instead of the built-in snapshot.</p></div>
+</div>
+
+<div class="step"><div class="n">04</div><h2 style="border:0;margin-top:2pt;padding:0">Point the dashboard at the published file</h2>
+<p>No code change is needed — the dashboard already fetches <code>data.json</code> from its own folder on every load, and replaces its built-in snapshot when the published file is newer.</p>
+<ol>
+<li>Upload the dashboard files into the same document library as <code>data.json</code>: <code>index.html</code>, <code>app-modern.css</code>, the <code>dash-*.js</code> files, and the <code>_ds/</code> folder. Alternatively upload the single standalone file and put <code>data.json</code> beside it.</li>
+<li>Open the page and confirm <b>Settings → Publishing a shared copy</b> shows the published date.</li>
+<li>Share the library link. Access follows the site's existing permissions.</li>
+</ol>
+<p>If the file must live at a different address, change one line in <code>dash-remote.js</code>: <code>const SHARED_FILE="https://cmg.sharepoint.com/.../data.json";</code> — the host must allow cross-origin reads.</p>
+</div>
+
+<div class="step"><div class="n">05</div><h2 style="border:0;margin-top:2pt;padding:0">Flow 2 — the approval gate (optional)</h2>
+<p>This puts the process from the 2026 deck into the List, so the routing matches the guideline instead of relying on memory.</p>
+<ol>
+<li>Trigger: <b>When an item is modified</b>, condition <code>Demand Stage = 4 Review &amp; Approval</code>.</li>
+<li>Compute the band from <code>Planned Budget</code>: under 500K, 500K to 1M, above 1M.</li>
+<li><b>Start and wait for an approval</b> with the approvers for that band — CTO only; CFO + CTO + Function Head; or President + CFO + CTO + Function Head. Use <i>Everyone must approve</i>.</li>
+<li>On approve: set <code>Stage = Project</code>, <code>Demand Stage = Approved</code>, <code>Status = Not-Started</code>, <code>Approved Budget</code>, and <code>Budget Ledger</code> = SIR under 500K, otherwise IO / CAPEX. Append the approvers and date to <code>Approval Note</code>.</li>
+<li>On reject: set <code>Demand Stage = Backlog</code> and notify the requester.</li>
+</ol>
+<div class="callout"><b>Keep the PR/PO rule visible</b><p style="margin:5pt 0 0">The process states that no PR or PO may be raised before CTO approval. Have the flow post the approval outcome to the requester and the IT PMO channel, so procurement has a record to check against.</p></div>
+</div>
+
+<div class="step"><div class="n">06</div><h2 style="border:0;margin-top:2pt;padding:0">Intake — replace the Business Request Form</h2>
+<p>Step 01 of the process uses a Microsoft Form. Keep it, and add a flow: <b>When a new response is submitted → Get response details → Create item</b> in the List with <code>Stage = Demand</code>, <code>Demand Stage = 1 Business Request</code>, <code>Flag = Under Review</code>, and <code>Type = UNPLAN 2026</code>. Requests then arrive in the pipeline without anyone retyping them.</p>
+</div>
+
+<h2>Route B — editing inside the dashboard</h2>
+<p>When the time comes, the dashboard needs two things: an authenticated context, and a write path. In order of increasing effort:</p>
+<table>
+<thead><tr><th style="width:22%">Approach</th><th style="width:30%">What it involves</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Power Automate HTTP endpoint</td><td>An instant-trigger flow with <b>When an HTTP request is received</b>; the dashboard POSTs a changed record to it.</td><td>Fastest to build. The URL contains a shared key — treat it as a secret, and it identifies the flow, not the person, so the audit trail is weaker.</td></tr>
+<tr><td>SPFx web part</td><td>Repackage the dashboard as a SharePoint Framework web part hosted on the site.</td><td>Signed-in user context for free, real per-user permissions, List item-level security applies. Requires a build pipeline and a tenant deployment.</td></tr>
+<tr><td>Azure Static Web Apps + Graph</td><td>Host the page in Azure, register an Entra ID app, call the Graph <code>/lists/{id}/items</code> endpoints.</td><td>Most flexible and the cleanest audit trail. Needs an app registration and admin consent.</td></tr>
+</tbody></table>
+<p>The current build maps one-to-one onto these: every field in the drawer editor corresponds to a List column above, and the approval dialog already computes the band and the required approvers. A developer picking this up needs the schema in step 01 and the mapping in step 03 — nothing else has to be re-derived.</p>
+
+<h2>What to check before going live</h2>
+<table>
+<thead><tr><th style="width:44%">Check</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Flow runs on create and on modify</td><td>A single trigger type silently misses new intake or edits.</td></tr>
+<tr><td>Pagination on in <b>Get items</b>, Top Count 5000</td><td>Without it the snapshot silently truncates at 100 rows.</td></tr>
+<tr><td><code>data.json</code> overwrites rather than versioning to <code>data1.json</code></td><td>The dashboard reads one fixed filename.</td></tr>
+<tr><td>Choice values match the dashboard exactly, including case</td><td>Status, Flag and Demand Stage values drive the board columns and filters.</td></tr>
+<tr><td>Library permissions reviewed</td><td>Budget and benefit figures are in the file. Anyone who can read the library can read the JSON directly.</td></tr>
+<tr><td>Flow owner is a shared account or has a co-owner</td><td>A flow owned by one leaver stops the whole publish chain.</td></tr>
+<tr><td>Empty benefit fields stay empty</td><td>Zero and TBC mean different things in the portfolio review.</td></tr>
+</tbody></table>
+
+<h2>Effort summary</h2>
+<table>
+<thead><tr><th style="width:52%">Task</th><th style="width:24%">Who</th><th>Estimate</th></tr></thead>
+<tbody>
+<tr><td>Create the List and its views</td><td>IT PMO</td><td>2–3 hours</td></tr>
+<tr><td>Import and verify the 71 rows</td><td>IT PMO</td><td>2–3 hours</td></tr>
+<tr><td>Flow 1 — publish snapshot</td><td>Power Platform maker</td><td>Half a day</td></tr>
+<tr><td>Upload the dashboard and share the link</td><td>IT</td><td>1 hour</td></tr>
+<tr><td>Flow 2 — approval routing</td><td>Power Platform maker</td><td>Half a day</td></tr>
+<tr><td>Forms intake flow</td><td>Power Platform maker</td><td>1–2 hours</td></tr>
+<tr class="tot"><td>Route A, complete</td><td></td><td>1–2 days</td></tr>
+</tbody></table>
+<p>Everything in Route A uses licences CMG already has with Microsoft 365 — SharePoint, Power Automate standard connectors and Microsoft Forms. No new subscription, no server, no code.</p>
+</doc-page>
+<script src="doc-page.js"></script>
+</body></html>

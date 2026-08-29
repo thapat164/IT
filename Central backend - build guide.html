@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMG IT Portfolio — central backend build guide</title>
+<link rel="stylesheet" href="_ds/modernist-397a360d-0abf-4ff0-bcaa-117f8204824d/styles.css">
+<style>
+doc-page:not(:defined){visibility:hidden}
+body{background:var(--color-neutral-200)}
+doc-page{font-family:var(--font-body);color:var(--color-text);font-size:10.5pt;line-height:1.5}
+h1{font-family:var(--font-heading);font-weight:800;font-size:30pt;line-height:.98;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 6pt}
+h2{font-family:var(--font-heading);font-weight:800;font-size:15pt;text-transform:uppercase;letter-spacing:-.01em;margin:22pt 0 8pt;padding-top:8pt;border-top:2px solid var(--color-text);break-after:avoid}
+h3{font-family:var(--font-heading);font-weight:700;font-size:11.5pt;margin:14pt 0 4pt;break-after:avoid}
+p{margin:0 0 7pt;text-wrap:pretty}
+.lede{font-size:12pt;line-height:1.45;max-width:46em}
+.eyebrow{font-size:8pt;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--color-accent-700);margin-bottom:4pt}
+.meta{font-size:8.5pt;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);border-top:2px solid var(--color-text);padding-top:5pt;margin-top:10pt;display:flex;gap:18pt;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:8.5pt;margin:8pt 0 12pt}
+th{text-align:left;font-family:var(--font-heading);font-weight:700;font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;border-bottom:2px solid var(--color-text);padding:4pt 6pt 4pt 0;vertical-align:bottom}
+td{padding:4pt 6pt 4pt 0;border-bottom:.5pt solid var(--color-neutral-400);vertical-align:top}
+tr{break-inside:avoid}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8.5pt;background:var(--color-neutral-200);padding:1pt 3pt}
+pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:8pt;line-height:1.45;background:var(--color-neutral-200);border-left:2px solid var(--color-accent);padding:7pt 9pt;margin:6pt 0 10pt;white-space:pre-wrap;break-inside:avoid}
+ol,ul{margin:0 0 8pt;padding-left:16pt}
+li{margin-bottom:3pt}
+.step{border-top:2px solid var(--color-text);padding-top:7pt;margin-top:18pt;break-inside:avoid-page}
+.step>.n{font-family:var(--font-heading);font-weight:800;font-size:20pt;line-height:1;color:var(--color-accent)}
+.callout{border:2px solid var(--color-text);padding:8pt 10pt;margin:10pt 0;break-inside:avoid}
+.callout b{font-family:var(--font-heading);text-transform:uppercase;font-size:9pt;letter-spacing:.06em}
+.warn{border-color:var(--color-accent)}
+.kicker{font-size:8pt;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-600)}
+.tot td{font-weight:700;border-bottom:2px solid var(--color-text)}
+a{color:var(--color-accent-700)}a:hover{color:var(--color-accent)}
+footer.pf{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);border-top:2px solid var(--color-text);padding-top:4pt}
+.arch{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--color-text);margin:10pt 0 4pt;break-inside:avoid}
+.arch>div{padding:7pt 8pt;border-right:2px solid var(--color-text)}
+.arch>div:last-child{border-right:0}
+.arch .t{font-family:var(--font-heading);font-weight:800;font-size:9.5pt;text-transform:uppercase;line-height:1.1;margin-bottom:3pt}
+.arch .s{font-size:8pt;line-height:1.35;color:var(--color-neutral-700)}
+.arch .num{font-family:var(--font-heading);font-weight:800;font-size:8pt;color:var(--color-accent);display:block;margin-bottom:2pt}
+.flow{font-size:8pt;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-600);margin-bottom:10pt}
+</style>
+</head><body>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f3f2f2"/><rect width="400" height="8" fill="#ec3013"/><text x="40" y="76" font-family="Archivo,Helvetica,sans-serif" font-size="22" font-weight="800" fill="#201e1d">BACKEND</text><g fill="#201e1d"><rect x="40" y="104" width="320" height="26"/><rect x="40" y="142" width="320" height="26"/><rect x="40" y="180" width="320" height="26"/></g><rect x="40" y="222" width="150" height="8" fill="#ec3013"/></svg></template>
+
+<doc-page margin="0.8in">
+<footer class="pf" slot="footer">CMG IT Portfolio · central backend build guide</footer>
+
+<div class="eyebrow">Central Marketing Group · IT Project Office</div>
+<h1>The central backend</h1>
+<p class="lede">One shared copy of the portfolio that everyone reads and everyone writes to, built on the SharePoint and Power Automate you already own. No servers, no code to deploy, permissions and version history included.</p>
+<div class="meta"><span>Prepared 29 Aug 2026</span><span>Audience: CMG IT + Power Platform maker</span><span>Effort: 1–2 days</span></div>
+
+<h2>Why a SharePoint List and not a database</h2>
+<p>The dashboard needs four things from a backend: one shared copy, per-person permissions, a change history, and somewhere people can edit without opening the dashboard. A SharePoint List gives all four on day one — item-level permissions from Entra groups, version history per field, a working edit form, and an audit trail — with nothing to host and nothing to patch. A real database gives you none of that until you build it.</p>
+<p>The Excel master stays where it is. The List becomes the operational record; the workbook remains the planning artefact finance and the PMO already work in.</p>
+
+<div class="flow">People edit → SharePoint List → Power Automate → Dashboard (read + write) → Excel master (monthly)</div>
+<div class="arch">
+<div><span class="num">01 Store</span><div class="t">SharePoint List</div><div class="s">The shared record. Permissions, versioning and audit come free. IT PMO and function owners can edit here directly.</div></div>
+<div><span class="num">02 Read</span><div class="t">Flow: read</div><div class="s">HTTP GET returns every item as the JSON the dashboard expects. Set as the read endpoint in Settings.</div></div>
+<div><span class="num">03 Write</span><div class="t">Flow: write</div><div class="s">HTTP POST takes one changed record, finds it by code, updates only the changed fields and appends to the audit list.</div></div>
+<div><span class="num">04 Notify</span><div class="t">Flow: notify</div><div class="s">Sends the Request update email to the assignee, so the nudge leaves the system rather than the user's Outlook.</div></div>
+</div>
+
+<div class="step"><div class="n">01</div><h2 style="border:0;margin-top:2pt;padding:0">Create the list</h2>
+<p>Site <code>CMGITProject</code> → New → List → name it <b>IT Portfolio 2026</b>. Add these columns. Everything the dashboard writes is here; anything you leave out simply will not sync.</p>
+<table>
+<thead><tr><th style="width:34%">Column (internal name)</th><th style="width:22%">Type</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>Title</code></td><td>Text</td><td>The project code, <code>P001</code>. This is the key the write flow matches on — never reuse a code.</td></tr>
+<tr><td><code>Project</code></td><td>Text</td><td>Project name</td></tr>
+<tr><td><code>Scope</code></td><td>Multiple lines</td><td>Description</td></tr>
+<tr><td><code>Objective</code></td><td>Multiple lines</td><td>Target / benefit statement</td></tr>
+<tr><td><code>Function</code></td><td>Choice</td><td>The 10 functions, exactly as spelled in the master</td></tr>
+<tr><td><code>FunctionOwner</code></td><td>Text</td><td>Business requester</td></tr>
+<tr><td><code>ITTeam</code>, <code>ITOwner</code></td><td>Choice, Person</td><td>Person type for ITOwner so the notify flow can resolve the mailbox</td></tr>
+<tr><td><code>Assignee</code></td><td>Person</td><td>Who is doing the work — the nudge recipient</td></tr>
+<tr><td><code>Blocker</code></td><td>Choice</td><td>The nine blocker reasons plus blank for not blocked</td></tr>
+<tr><td><code>BlockerNote</code>, <code>BlockerSince</code></td><td>Multiple lines, Date</td><td>Detail and how long it has been stuck</td></tr>
+<tr><td><code>Stage</code></td><td>Choice</td><td><code>demand</code> · <code>project</code></td></tr>
+<tr><td><code>DemandStage</code>, <code>Status</code>, <code>Flag</code></td><td>Choice ×3</td><td>Keep the five dimensions as separate columns — never one combined status</td></tr>
+<tr><td><code>Progress</code></td><td>Number 0–100</td><td>The workbook has no progress column; this list becomes its home</td></tr>
+<tr><td><code>Type</code>, <code>Scale</code>, <code>Priority</code></td><td>Choice ×3</td><td>PLAN/UNPLAN + year · VL/L/M/S · TOP5/TOP10/N/A</td></tr>
+<tr><td><code>FunctionPriority</code>, <code>ITPriority</code></td><td>Text ×2</td><td>Kept as text — the master uses P1, P2 as well as numbers</td></tr>
+<tr><td><code>Carryover</code>, <code>GroupDirection</code></td><td>Yes/No ×2</td><td></td></tr>
+<tr><td><code>StartDate</code>, <code>TargetDate</code></td><td>Date ×2</td><td></td></tr>
+<tr><td><code>PlannedBudget</code>, <code>ApprovedBudget</code>, <code>Actual</code></td><td>Currency ×3</td><td>Three separate figures — never one budget column</td></tr>
+<tr><td><code>SalesBenefit</code>, <code>OpexSaving</code></td><td>Currency ×2</td><td>Leave empty for to-be-confirmed; do not enter 0</td></tr>
+<tr><td><code>LastNudged</code></td><td>Date</td><td>Set by the notify flow</td></tr>
+</tbody></table>
+<h3>A second list for comments and audit</h3>
+<p>New List → <b>IT Portfolio Activity</b>: <code>Title</code> (project code), <code>Kind</code> (Choice: comment · change · nudge), <code>Body</code> (multiple lines), <code>By</code> (Person), <code>At</code> (Date and time). The write flow appends here on every change, which is what makes the dashboard's activity log shared rather than per-browser.</p>
+<div class="callout"><b>Turn on versioning</b><p style="margin:5pt 0 0">List settings → Versioning settings → Create a version each time you edit an item. This is your undo and your audit trail. It costs nothing and you will want it the first time a budget figure changes without explanation.</p></div>
+</div>
+
+<div class="step"><div class="n">02</div><h2 style="border:0;margin-top:2pt;padding:0">Flow one — read</h2>
+<p>Instant cloud flow, trigger <b>When an HTTP request is received</b>, method GET.</p>
+<ol>
+<li><b>Get items</b> (SharePoint) — site <code>CMGITProject</code>, list <b>IT Portfolio 2026</b>, Top Count 5000, pagination on.</li>
+<li><b>Select</b> — map List columns to the dashboard's field names. This mapping is the contract; the dashboard reads these exact keys:
+<pre>{
+  "code":           "@{item()?['Title']}",
+  "name":           "@{item()?['Project']}",
+  "desc":           "@{item()?['Scope']}",
+  "target":         "@{item()?['Objective']}",
+  "bu":             "@{item()?['Function']?['Value']}",
+  "requester":      "@{item()?['FunctionOwner']}",
+  "team":           "@{item()?['ITTeam']?['Value']}",
+  "owner":          "@{item()?['ITOwner']?['DisplayName']}",
+  "assignee":       "@{item()?['Assignee']?['DisplayName']}",
+  "blocker":        "@{item()?['Blocker']?['Value']}",
+  "blockerNote":    "@{item()?['BlockerNote']}",
+  "blockerSince":   "@{formatDateTime(item()?['BlockerSince'],'yyyy-MM-dd')}",
+  "stage":          "@{item()?['Stage']?['Value']}",
+  "demandStage":    "@{item()?['DemandStage']?['Value']}",
+  "phase":          "@{item()?['Status']?['Value']}",
+  "health":         "@{item()?['Flag']?['Value']}",
+  "pct":            "@{item()?['Progress']}",
+  "type":           "@{item()?['Type']?['Value']}",
+  "scale":          "@{item()?['Scale']?['Value']}",
+  "priority":       "@{item()?['Priority']?['Value']}",
+  "funcPriority":   "@{item()?['FunctionPriority']}",
+  "itPriority":     "@{item()?['ITPriority']}",
+  "carryover":      "@{item()?['Carryover']}",
+  "groupDirection": "@{item()?['GroupDirection']}",
+  "start":          "@{formatDateTime(item()?['StartDate'],'yyyy-MM-dd')}",
+  "golive":         "@{formatDateTime(item()?['TargetDate'],'yyyy-MM-dd')}",
+  "estBudget":      "@{item()?['PlannedBudget']}",
+  "approvedBudget": "@{item()?['ApprovedBudget']}",
+  "spent":          "@{item()?['Actual']}",
+  "salesBenefit":   "@{item()?['SalesBenefit']}",
+  "costBenefit":    "@{item()?['OpexSaving']}",
+  "id":             "@{concat('L', item()?['ID'])}",
+  "updated":        "@{formatDateTime(item()?['Modified'],'yyyy-MM-dd')}"
+}</pre></li>
+<li><b>Response</b> — status 200, headers <code>Content-Type: application/json</code> and <code>Access-Control-Allow-Origin: *</code>, body:
+<pre>{
+  "source": "SharePoint List — IT Portfolio 2026",
+  "updated": "@{utcNow('yyyy-MM-dd')}",
+  "rows": @{body('Select')}
+}</pre></li>
+</ol>
+<p>Save, copy the trigger URL, paste it into <b>Settings → Central store → Read endpoint</b>.</p>
+</div>
+
+<div class="step"><div class="n">03</div><h2 style="border:0;margin-top:2pt;padding:0">Flow two — write</h2>
+<p>Instant cloud flow, trigger <b>When an HTTP request is received</b>, method POST, with this request body schema so the designer offers the fields as dynamic content:</p>
+<pre>{
+  "type": "object",
+  "properties": {
+    "code":   { "type": "string" },
+    "fields": { "type": "object" },
+    "note":   { "type": "string" },
+    "by":     { "type": "string" },
+    "at":     { "type": "string" }
+  }
+}</pre>
+<ol>
+<li><b>Get items</b> — list <b>IT Portfolio 2026</b>, Filter Query <code>Title eq '@{triggerBody()?['code']}'</code>, Top Count 1.</li>
+<li><b>Condition</b> — <code>length(body('Get_items')?['value'])</code> is greater than 0.<br>
+<b>If yes → Update item</b>, ID <code>@{first(body('Get_items')?['value'])?['ID']}</code>. For each column you want writable, set the value with a coalesce so unchanged fields keep what they had:
+<pre>Progress:        @{coalesce(triggerBody()?['fields']?['pct'],        first(body('Get_items')?['value'])?['Progress'])}
+Status Value:    @{coalesce(triggerBody()?['fields']?['phase'],      first(body('Get_items')?['value'])?['Status']?['Value'])}
+Flag Value:      @{coalesce(triggerBody()?['fields']?['health'],     first(body('Get_items')?['value'])?['Flag']?['Value'])}
+Blocker Value:   @{coalesce(triggerBody()?['fields']?['blocker'],    first(body('Get_items')?['value'])?['Blocker']?['Value'])}
+BlockerNote:     @{coalesce(triggerBody()?['fields']?['blockerNote'],first(body('Get_items')?['value'])?['BlockerNote'])}
+ApprovedBudget:  @{coalesce(triggerBody()?['fields']?['approvedBudget'],first(body('Get_items')?['value'])?['ApprovedBudget'])}
+TargetDate:      @{coalesce(triggerBody()?['fields']?['golive'],     first(body('Get_items')?['value'])?['TargetDate'])}</pre>
+<b>If no → Create item</b> with the same mapping, so a project created in the dashboard appears in the List.</li>
+<li><b>Create item</b> in <b>IT Portfolio Activity</b> — Title <code>@{triggerBody()?['code']}</code>, Kind <code>change</code>, Body <code>@{triggerBody()?['note']}</code>, By <code>@{triggerBody()?['by']}</code>, At <code>@{triggerBody()?['at']}</code>.</li>
+<li><b>Response</b> — 200, with <code>Access-Control-Allow-Origin: *</code>. The dashboard queues and retries anything that does not return 2xx, so returning an honest error code is better than swallowing it.</li>
+</ol>
+<p>Paste the trigger URL into <b>Settings → Central store → Write endpoint</b>. Comments post through the same endpoint — they arrive as a <code>comments</code> field with the note <code>Comment added</code>.</p>
+<div class="callout warn"><b>Concurrency</b><p style="margin:5pt 0 0">Two people editing the same record within the polling window: last write wins, per field. That is acceptable for a portfolio reviewed weekly, and the Activity list plus List versioning show exactly who changed what. If it ever matters more than that, add an <code>ETag</code> check to the Update item action and return 409 — the dashboard already surfaces a failed write instead of hiding it.</p></div>
+</div>
+
+<div class="step"><div class="n">04</div><h2 style="border:0;margin-top:2pt;padding:0">Flow three — notify the assignee</h2>
+<p>This is what makes <b>Request update</b> send from the system rather than opening the user's Outlook. Trigger: HTTP POST, schema with <code>to</code>, <code>cc</code>, <code>subject</code>, <code>body</code>, <code>code</code>.</p>
+<ol>
+<li><b>Send an email (V2)</b> — To <code>@{triggerBody()?['to']}</code>, CC <code>@{triggerBody()?['cc']}</code>, Subject <code>@{triggerBody()?['subject']}</code>, Body <code>@{replace(triggerBody()?['body'],decodeUriComponent('%0A'),'&lt;br&gt;')}</code>. Add a link back to the dashboard so the reply is one click away from the record.</li>
+<li><b>Update item</b> in <b>IT Portfolio 2026</b> — set <code>LastNudged</code> to <code>@{utcNow()}</code>.</li>
+<li><b>Create item</b> in <b>IT Portfolio Activity</b> — Kind <code>nudge</code>.</li>
+<li><b>Response</b> 200 with the CORS header.</li>
+</ol>
+<p>Paste the URL into <b>Settings → Notifications → Notification flow</b>. Until it is set, the button falls back to the user's mail client with the same message.</p>
+<h3>Optional — the weekly chase</h3>
+<p>A <b>Recurrence</b> flow, Mondays 08:00: Get items where <code>Blocker ne null</code> or <code>Modified lt addDays(utcNow(),-14)</code>, then <b>Send an email</b> to each Assignee with their own rows. This is the flow that actually keeps the data fresh — the dashboard cannot chase people, but this can.</p>
+</div>
+
+<div class="step"><div class="n">05</div><h2 style="border:0;margin-top:2pt;padding:0">Load the 71 rows and connect</h2>
+<ol>
+<li>In the dashboard: <b>Settings → Excel data source → Download data.json</b>.</li>
+<li>Import into the List: open the List in Grid view and paste, or run a one-off Recurrence flow that reads the Excel table and creates an item per row. Grid paste is faster for 71 rows.</li>
+<li>Check the count is 71 and that the four PLAN 2025 rows kept their type — the carry budget figure depends on it.</li>
+<li>Paste the read and write URLs into <b>Settings → Central store</b>, set auto-refresh to 5 minutes, and edit one record. The topbar pill should read <b>Synced</b>, and the change should appear in the List and in the Activity list.</li>
+</ol>
+</div>
+
+<h2>Who can see what</h2>
+<table>
+<thead><tr><th style="width:30%">Group</th><th style="width:26%">List permission</th><th>What they get</th></tr></thead>
+<tbody>
+<tr><td>IT PMO</td><td>Full control</td><td>Edit everything, run the flows, manage columns</td></tr>
+<tr><td>IT owners / assignees</td><td>Contribute</td><td>Edit their own records from the dashboard or the List form</td></tr>
+<tr><td>Function heads</td><td>Read</td><td>Read the dashboard; submit demand through the existing Forms intake</td></tr>
+<tr><td>EXCOM</td><td>Read</td><td>Dashboard only</td></tr>
+</tbody></table>
+<p>Break inheritance on the List and grant these four Entra groups directly, rather than relying on site-level permissions — budget and benefit figures sit in this list.</p>
+<div class="callout warn"><b>The endpoints are the weak point, not the list</b><p style="margin:5pt 0 0">An HTTP-triggered flow URL grants whoever holds it the flow's own rights, bypassing List permissions entirely. Restrict the trigger with <b>Who can trigger the flow → Specific users in my tenant</b>, and treat the URLs as credentials — they belong in Settings on each person's browser, never in a document or a chat message. If the figures need stronger protection than that, host the dashboard on the SharePoint site and use the SharePoint connector under the signed-in user instead of HTTP triggers.</p></div>
+
+<h2>What this does and does not give you</h2>
+<table>
+<thead><tr><th style="width:40%">Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Does everyone see the same data?</td><td>Yes — the read endpoint is the shared record, refreshed on the interval you set.</td></tr>
+<tr><td>Are edits shared?</td><td>Yes, per field, through the write endpoint. Failures queue in the browser and retry.</td></tr>
+<tr><td>Is there history?</td><td>Yes — List versioning per field, plus the Activity list for comments, changes and nudges.</td></tr>
+<tr><td>Real-time?</td><td>Near — as fresh as the refresh interval. True push would need a websocket service, which is not worth it here.</td></tr>
+<tr><td>Does the AI assistant work when hosted?</td><td>No. It runs only inside this authoring environment. Hosted, it needs an Azure OpenAI or Anthropic API endpoint of CMG's own — a fourth flow, if you want it.</td></tr>
+<tr><td>What happens if a flow is off?</td><td>The dashboard falls back to <code>data.json</code>, then to its built-in snapshot. It never shows an empty screen.</td></tr>
+</tbody></table>
+
+<h2>Effort</h2>
+<table>
+<thead><tr><th style="width:52%">Task</th><th style="width:24%">Who</th><th>Estimate</th></tr></thead>
+<tbody>
+<tr><td>Create both lists, columns, versioning, permissions</td><td>SharePoint admin</td><td>2–3 hours</td></tr>
+<tr><td>Read flow</td><td>Power Platform maker</td><td>1–2 hours</td></tr>
+<tr><td>Write flow</td><td>Power Platform maker</td><td>3–4 hours</td></tr>
+<tr><td>Notify flow + weekly chase</td><td>Power Platform maker</td><td>2 hours</td></tr>
+<tr><td>Load the 71 rows and reconcile</td><td>IT PMO</td><td>2 hours</td></tr>
+<tr><td>Connect endpoints and test with two users</td><td>IT</td><td>1 hour</td></tr>
+<tr class="tot"><td>Total</td><td></td><td>1–2 days</td></tr>
+</tbody></table>
+<p>No premium licence is needed for the SharePoint and Outlook connectors. The HTTP <i>trigger</i> is standard; only the HTTP <i>action</i> (calling out) is premium, and none of these flows need it.</p>
+</doc-page>
+<script src="doc-page.js"></script>
+</body></html>

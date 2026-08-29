@@ -1,0 +1,80 @@
+{
+  "$comment": "CMG IT Portfolio — live sync flow. Two flows: (A) on-demand GET endpoint for the dashboard's Sync now button, (B) scheduled write of data.json beside the hosted page. Build these in Power Automate with the actions below; the JSON is the definition shape to compare against (Peek code) once each action is configured.",
+  "flowA_onDemandEndpoint": {
+    "trigger": {
+      "type": "Request",
+      "kind": "Http",
+      "method": "GET",
+      "note": "Save the flow once, then copy the generated HTTPS URL into Settings → Live sync → Flow endpoint. The URL carries its own signature — treat it as a credential."
+    },
+    "actions": {
+      "List_rows_present_in_a_table": {
+        "type": "OpenApiConnection",
+        "inputs": {
+          "host": { "connectionName": "shared_excelonlinebusiness", "operationId": "GetItems" },
+          "parameters": {
+            "source": "sites/centralgroup.sharepoint.com,CMGITProject",
+            "drive": "Shared Documents",
+            "file": "IT Project 2026/CMG IT Project Master 2026.xlsx",
+            "table": "PROJECT table",
+            "$top": 500
+          }
+        },
+        "note": "The PROJECT sheet must be a real Excel table (select the used range, Ctrl+T, keep the header row). Turn on Settings → Pagination if the master grows past 256 rows."
+      },
+      "Response": {
+        "type": "Response",
+        "runAfter": { "List_rows_present_in_a_table": ["Succeeded"] },
+        "inputs": {
+          "statusCode": 200,
+          "headers": {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "source": "CMG IT Project Master 2026.xlsx",
+            "updated": "@{utcNow('yyyy-MM-dd')}",
+            "count": "@{length(body('List_rows_present_in_a_table')?['value'])}",
+            "rows": "@body('List_rows_present_in_a_table')?['value']"
+          }
+        },
+        "note": "Access-Control-Allow-Origin is required — without it the browser blocks the read and Sync now reports a reach error."
+      }
+    }
+  },
+  "flowB_scheduledPublish": {
+    "trigger": {
+      "type": "Recurrence",
+      "inputs": { "frequency": "Day", "interval": 1, "timeZone": "SE Asia Standard Time", "schedule": { "hours": ["7"], "minutes": [0] } }
+    },
+    "actions": {
+      "List_rows_present_in_a_table": { "$ref": "same as flow A" },
+      "Create_file": {
+        "type": "OpenApiConnection",
+        "runAfter": { "List_rows_present_in_a_table": ["Succeeded"] },
+        "inputs": {
+          "host": { "connectionName": "shared_sharepointonline", "operationId": "CreateFile" },
+          "parameters": {
+            "dataset": "https://centralgroup.sharepoint.com/sites/CMGITProject",
+            "folderPath": "/Shared Documents/IT Project 2026/dashboard",
+            "name": "data.json",
+            "body": "@{json(concat('{\"source\":\"CMG IT Project Master 2026.xlsx\",\"updated\":\"', utcNow('yyyy-MM-dd'), '\",\"rows\":', string(body('List_rows_present_in_a_table')?['value']), '}'))}"
+          }
+        },
+        "note": "Point folderPath at the same folder that hosts the dashboard page so the page finds data.json beside itself. Create file overwrites an existing file of the same name."
+      }
+    }
+  },
+  "columnContract": {
+    "note": "The dashboard matches on these header names exactly — renaming a column in the workbook breaks the mapping until the header is restored.",
+    "required": ["ID", "PROJECT", "FUNCTION", "STATUS"],
+    "all": [
+      "ID", "PROJECT", "PROJECT SCOPE", "FUNCTION", "FUNCTION OWNER", "IT TEAM", "IT TEAM NAME", "APP",
+      "TYPE OF PROJECTS", "PROJECT SCALE", "CMG PRIORITY", "FUNCTION PRIORITY", "IT TEAM PRIORITY",
+      "Group Direction/Control", "CARRYOVER?", "STATUS", "SUGGESTION", "START", "END", "TIMELINE TARGET",
+      "PROJECT PLANNED BUDGET (INVAT)", "PROJECT APPROVED BUDGET (INVAT)", "PROJECT ACTUAL (INVAT)",
+      "SALES BENEFIT", "COST SAVING BENEFIT (OPEX) / YEAR", "DEMAND STAGE"
+    ]
+  }
+}
